@@ -336,13 +336,30 @@ async function generateShareableCard() {
 }
 
 function downloadCard() {
-    // Create a temporary link and trigger download
-    const link = document.createElement('a');
-    link.href = '/api/download-card';
-    link.download = `dividend_tracker_${new Date().toISOString().split('T')[0]}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // The card arrives as SVG; draw it to a canvas so the download is a PNG
+    const cardImage = document.getElementById('cardImage');
+    const img = new Image();
+
+    img.onload = function() {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+
+        canvas.toBlob(blob => {
+            // Create a temporary link and trigger download
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `dividend_tracker_${new Date().toISOString().split('T')[0]}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }, 'image/png');
+    };
+
+    img.src = cardImage.src;
 }
 
 function copyCardToClipboard() {
