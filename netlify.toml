@@ -1,0 +1,11 @@
+# Dividend Tracker started as a Flask app (app.py). On Netlify the page is
+# served as static files and the /api/* routes run as Netlify Functions.
+[build]
+  command = "node scripts/build-static.mjs"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  # Netlify installs requirements.txt automatically. Its pinned pandas/Pillow
+  # versions have no wheels for the default Python 3.13, so use 3.11.
+  PYTHON_VERSION = "3.11"
